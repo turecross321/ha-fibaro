@@ -44,6 +44,7 @@ async function registry(hass, type, cache, idKey) {
 
 function guessIcon(name) {
   const hints = [
+    [/framsida/, "yardfront"], [/baksida/, "yardback"], [/\bbod\b/, "shed"], [/\bvind\b/, "attic"], [/uttag/, "plug"],
     [/bibliotek|musik/, "piano"], [/garage|verkstad/, "wheel"], [/hall|entre/, "hat"],
     [/kok/, "pot"], [/matrum|matsal/, "table"], [/sovrum|gastrum|barnrum/, "bed"],
     [/vardagsrum|biorum/, "tv"], [/tradgard|ute|balkong/, "flower"], [/kallare|forrad/, "bike"],

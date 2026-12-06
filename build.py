@@ -49,6 +49,25 @@ for level in (1, 2, 3):
         for n, y in ((3, 33), (2, 53), (1, 73))))
 
 
+# Outdoor and side spaces. Front: the house with its path and mailbox. Back: patio table under a parasol.
+ART["yardfront"] = ('<rect x="4" y="74" width="92" height="20" rx="5" fill="#3f8f3a"/><path d="M42 74h14l14 20H28z" fill="#c9cfd6"/>'
+                    '<path d="M24 38h50v36H24z" fill="#f6e6c4"/><path d="M49 10L16 40h66z" fill="url(#r)"/><rect x="42" y="52" width="14" height="22" fill="url(#w)"/>'
+                    '<path d="M29 48h9v10h-9zM60 48h9v10h-9z" fill="url(#b)"/><path d="M86 62v26" stroke="#8a4f1d" stroke-width="4"/><rect x="76" y="50" width="20" height="14" rx="6" fill="url(#y)"/>')
+ART["yardback"] = ('<rect x="4" y="78" width="92" height="16" rx="5" fill="#3f8f3a"/><path d="M50 22v62" stroke="url(#s)" stroke-width="5"/>'
+                   '<path d="M8 44Q12 12 50 10q38 2 42 34z" fill="url(#r)"/><path d="M50 10Q34 18 32 44h36Q66 18 50 10z" fill="#fff"/>'
+                   '<ellipse cx="50" cy="62" rx="26" ry="6" fill="url(#w)"/><path d="M12 58v28M12 70h16v16M88 58v28M88 70H72v16" fill="none" stroke="#e6ebf0" stroke-width="5"/>')
+ART["shed"] = ('<path d="M18 40h64v52H18z" fill="url(#w)"/><path d="M30 42v50M42 42v50M58 42v50M70 42v50" stroke="#6b3d16" stroke-width="2"/>'
+               '<path d="M50 8L8 38l6 9 36-25 36 25 6-9z" fill="url(#k)" stroke="#8d97a3" stroke-width="2"/><rect x="36" y="56" width="28" height="36" fill="#7a431a" stroke="#3d1f08" stroke-width="2"/>'
+               '<path d="M36 58l28 32M64 58L36 90" stroke="#c98d4c" stroke-width="3"/><circle cx="59" cy="74" r="3" fill="#f5d36a"/>')
+ART["attic"] = ('<path d="M50 8L4 78h92z" fill="url(#w)" stroke="#5e330f" stroke-width="3"/><path d="M50 20L18 70h64z" fill="#3d2410"/>'
+                '<circle cx="50" cy="41" r="9" fill="url(#y)" stroke="#f1e2c4" stroke-width="3"/><path d="M50 32v18M41 41h18" stroke="#f1e2c4" stroke-width="2"/>'
+                '<path d="M30 56h18v14H30zM52 52h18v18H52z" fill="#d9a561" stroke="#6b3d16" stroke-width="2"/><path d="M39 56v6M61 52v7" stroke="#6b3d16" stroke-width="3"/>'
+                '<rect x="4" y="78" width="92" height="10" rx="2" fill="url(#s)"/>')
+ART["plug"] = ('<path d="M50 66v8q0 18 22 18h20" fill="none" stroke="url(#s)" stroke-width="8" stroke-linecap="round"/>'
+               '<path d="M36 8v24M64 8v24" stroke="url(#s)" stroke-width="9" stroke-linecap="round"/>'
+               '<path d="M22 30h56v14q0 24-28 24T22 44z" fill="url(#y)" stroke="#a86400" stroke-width="2"/><rect x="18" y="26" width="64" height="10" rx="4" fill="url(#s)"/>')
+
+
 def icon(name):
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">{DEFS}{ART[name]}</svg>'
     return "data:image/svg+xml," + quote(svg)
