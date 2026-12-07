@@ -74,7 +74,7 @@ function classify(domain, dc, lampSwitch) {
     if (["door","window","opening","garage_door","safety"].includes(dc)) return "door";
     if (["motion","occupancy","presence"].includes(dc)) return "motion";
   }
-  return ({ light:"lamp", lock:"door", media_player:"media", cover:"blind", climate:"thermostat",
+  return ({ light:"lamp", fan:"fan", lock:"door", media_player:"media", cover:"blind", climate:"thermostat",
     scene:"scene", camera:"camera", siren:"siren" })[domain] || null;
 }
 
@@ -217,7 +217,7 @@ function row(e, power) {
   const dimmer = domain === "light" && !e.protected &&
     e.state.attributes.supported_color_modes?.some(mode => !["onoff","unknown"].includes(mode));
   const style = onOff ? (dimmer ? "dimmer" : "toggle") :
-    ["scene","blind","thermostat"].includes(kind) ? kind : "sensor";
+    ["scene","blind","thermostat","fan"].includes(kind) ? kind : "sensor";
   const art = ({ humidity:"drop", temperature:"thermo", media:"tv", motion:"motion", door:"frontdoor", camera:"camera", power:"bolt", battery:"battery" })[kind] || "siren";
   const card = fill(DATA.rows[style], { entity:id, id:literal(id), htmlName:literal(html(name)),
     art, question:`Starta ${name}?`, consumption:`${watts} const p = watts(${literal(power.get(e.reg.device_id) || [])});
@@ -226,7 +226,7 @@ function row(e, power) {
     const question = typeof protect[id] === "string" ? protect[id] : `Växla strömmen till ${name}?`;
     card.tap_action.confirmation = { text:question };
     card.hold_action.confirmation = { text:`Öppna Home Assistants reglage för ${name}? Där kan strömmen växlas direkt.` };
-  } else if (e.protected && ["blind","thermostat","media","siren","door","scene"].includes(kind)) {
+  } else if (e.protected && ["blind","thermostat","fan","media","siren","door","scene"].includes(kind)) {
     // Native tile features execute independently of the containing card's tap confirmation.
     if (card.custom_fields.c) {
       delete card.custom_fields.c;
@@ -241,7 +241,7 @@ function row(e, power) {
 }
 
 // Things you can operate go on top, readings at the bottom. The sort is stable, so names stay in order.
-const order = ["lamp","other","scene","blind","thermostat"];
+const order = ["lamp","other","fan","scene","blind","thermostat"];
 const rank = e => ["sensor","binary_sensor"].includes(e.domain) ? order.length + 1 :
   order.includes(e.kind) ? order.indexOf(e.kind) : order.length;
 const byRank = list => [...list].sort((a,b) => rank(a) - rank(b));
@@ -249,7 +249,7 @@ const byRank = list => [...list].sort((a,b) => rank(a) - rank(b));
 // A relay or blind card already shows its device's consumption, so those meters get no row of
 // their own. Z-Wave "Basic" duplicates don't count: a multisensor's meter should stay visible.
 function mergeMeters(list) {
-  const hosts = new Set(list.filter(e => ["light","switch","cover"].includes(e.domain) &&
+  const hosts = new Set(list.filter(e => ["light","switch","cover","fan"].includes(e.domain) &&
     !/\bbasic\b/.test(words(e.name))).map(e => e.reg.device_id).filter(Boolean));
   return list.filter(e => e.kind !== "power" || !hosts.has(e.reg.device_id));
 }
@@ -376,7 +376,7 @@ function dashboard(model) {
   category(views,model,"dorrar","Dörrar & fönster",["door"]);
   simple("rorelse","Rörelsevakter",rows(byKind("motion")));
   simple("meddelanden","Notifications",[DATA.note],"hem",DATA.noteTabs[0]);
-  const historyIds = ids(byKind("lamp","blind","door","other"));
+  const historyIds = ids(byKind("lamp","blind","door","fan","other"));
   views.push(makeView("historik","Notifications",[wrap(historyIds.length ?
     { type:"logbook",hours_to_show:24,target:{ entity_id:historyIds } } : empty("Ingen historik att visa."))],"hem",DATA.noteTabs[1]));
   simple("elpris","Elpris",[fill(DATA.chart,vars)],"hem",{ type:"custom:button-card",template:"info" });

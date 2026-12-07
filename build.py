@@ -68,6 +68,11 @@ ART["plug"] = ('<path d="M50 66v8q0 18 22 18h20" fill="none" stroke="url(#s)" st
                '<path d="M22 30h56v14q0 24-28 24T22 44z" fill="url(#y)" stroke="#a86400" stroke-width="2"/><rect x="18" y="26" width="64" height="10" rx="4" fill="url(#s)"/>')
 
 
+ART["fan"] = ('<circle cx="50" cy="50" r="46" fill="#12315e" stroke="#2f86cf" stroke-width="4"/>'
+              + "".join(f'<path d="M50 50C36 38 36 14 52 10c16 0 20 24-2 40z" fill="url(#b)" transform="rotate({a} 50 50)"/>' for a in (0, 90, 180, 270))
+              + '<circle cx="50" cy="50" r="10" fill="url(#s)" stroke="#4d5560" stroke-width="2"/>')
+
+
 def icon(name):
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">{DEFS}{ART[name]}</svg>'
     return "data:image/svg+xml," + quote(svg)
@@ -379,6 +384,17 @@ def blind(entity, name):
                                   "<rect x=\"6\" y=\"8\" width=\"30\" height=\"${h * 28 / 30}\" fill=\"#9aa3ad\" style=\"transition:height .6s\"/><path d=\"M6 12h30M6 16h30M6 20h30M6 24h30M6 28h30M6 32h30\" stroke=\"#5f6975\" stroke-width=\".8\" opacity=\"${p < 90 ? .6 : 0}\"/><rect x=\"4\" y=\"4\" width=\"34\" height=\"5\" fill=\"#7b848e\"/></svg>`;"))
 
 
+def fan(entity, name):
+    """Speed slider; the blades turn while the fan is on, faster at a higher speed."""
+    status = js(entity, "if (off) return 'Ej tillgänglig'; const used = (() => { @@consumption@@ })(); const p = s.attributes.percentage;"
+                        " return (s.state === 'on' ? 'På' + (p === undefined || p === null ? '' : ' · ' + Math.round(p) + ' %') : 'Av') + (used ? ' · ' + used : '');")
+    blades = js(entity, f"if (off) return `{img('cross', 42)}`; const on = s.state === 'on'; const secs = (2.4 - 1.8 * (s.attributes.percentage ?? 50) / 100).toFixed(2);"
+                        f" return `<div style=\"width:42px;height:42px;animation:${{on ? 'fibspin ' + secs + 's linear infinite' : 'none'}};filter:${{on ? 'none' : 'grayscale(1) brightness(.75)'}}\">{img('fan', 42)}</div>`;")
+    card = control_row("fan", entity, name, [{"type": "fan-speed"}], status, blades, {"action": "toggle"})
+    card["extra_styles"] += "@keyframes fibspin{to{transform:rotate(360deg)}}"
+    return card
+
+
 def thermostat(entity, name):
     values = js(entity, "if (off) return 'Ej tillgänglig'; const f = v => v === undefined || v === null ? '–' : Number(v).toFixed(1).replace('.', ',') + '°C';"
                         " return `<span style=\"display:inline-block;border:1px solid #7c2638;border-radius:4px;overflow:hidden;color:#fff\">"
@@ -472,7 +488,7 @@ SYSTEM = f"[[[ {LIST} const when = e => {{ const v = states[e]?.state; return v 
          " row('Uppdateringar', u, u ? '#ffd24a' : '#5fe08a'), row('Fukt i krypgrunden', isNaN(h) ? 'okänt' : Math.round(h) + ' %', h > 75 ? '#ff7a6b' : '#5fe08a')], ''); ]]]"
 templates = {f"i_{n}": {"entity_picture": icon(n)} for n in ART}
 templates["info"] = info_template()
-templates["row"] = {"variables": {"pics": {n: icon(n) for n in ("cross", "bulb", "bulboff", "blind", "radiator", "drop", "thermo", "tv", "siren", "motion", "camera", "bolt", "battery", "frontdoor", "clap", "shield")}}}
+templates["row"] = {"variables": {"pics": {n: icon(n) for n in ("cross", "bulb", "bulboff", "blind", "radiator", "drop", "thermo", "tv", "siren", "motion", "camera", "bolt", "battery", "fan", "frontdoor", "clap", "shield")}}}
 templates["bottom"] = bottom_template()
 THEME_YAML = f"""{THEME}:
   primary-color: "#2196f3"
@@ -503,7 +519,7 @@ def blueprints():
     entity, name = "@@entity@@", "@@name@@"
     rows = {
         "toggle": lamp(entity, name), "dimmer": dimmer(entity, name),
-        "blind": blind(entity, name), "thermostat": thermostat(entity, name),
+        "fan": fan(entity, name), "blind": blind(entity, name), "thermostat": thermostat(entity, name),
         "sensor": sensor(entity, name, "@@art@@"),
         "scene": row("scene", entity, "'t i'", "minmax(0,1fr) 44px",
                      {"t": title_field(entity, name), "i": static_img("clap", 44)}, {"t": TITLE, "i": END},
