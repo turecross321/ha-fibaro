@@ -57,7 +57,7 @@ function makeRooms(areas, floors) {
   const floorById = new Map(floors.map(f => [f.floor_id, f]));
   const byId = new Map(areas.map(a => {
     const floor = floorById.get(a.floor_id);
-    return [a.area_id, { key:"area-" + encodeURIComponent(a.area_id), name:a.name, art:guessIcon(a.name),
+    return [a.area_id, { key:"area-" + encodeURIComponent(a.area_id), name:a.name, art:DATA.overrides.art?.[a.area_id] || (/^mdi:bed/.test(a.icon || "") ? "bed" : guessIcon(a.name)),
       floor:floor ? encodeURIComponent(floor.floor_id) : null,
       temperature:a.temperature_entity_id, items:[] }];
   }));
@@ -154,7 +154,9 @@ function discover(hass, areas, floors, devices, entities) {
   rooms.sort((a,b) => compare(a.name,b.name) || compare(a.key,b.key));
   for (const room of rooms) {
     room.items.sort(sortItems);
-    const temps = room.items.filter(e => e.kind === "temperature");
+    // A dew point is a temperature too, but never the room's own reading.
+    const temps = room.items.filter(e => e.kind === "temperature")
+      .sort((a,b) => /dew_?point|daggpunkt/i.test(a.id) - /dew_?point|daggpunkt/i.test(b.id));
     room.temp = (temps.find(e => e.id === room.temperature) || temps.find(e => Number.isFinite(parseFloat(e.state.state))) ||
       temps[0] || room.items.find(e => e.kind === "thermostat" && e.state.attributes.current_temperature != null))?.id;
   }
